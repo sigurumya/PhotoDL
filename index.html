@@ -1,6 +1,6 @@
 <html lang="ja"><head>
     <meta charset="utf-8">
-    <title>写真DLサイト</title>
+    <title>ファイルDLサイト</title>
     <meta name="viewport" content="width=device-width, initial-scale=0.5">
     <meta name="description" content="fotoDL">
     <base href="">
@@ -9,19 +9,20 @@
   <body>
     <div class="page-shell">
       <main class="hero-card" aria-live="polite">
-        <div class="eyebrow">Google Drive • JPG Downloader</div>
-        <h1>写真DLサイト</h1>
-        <p class="subtitle">Google Drive に保存された写真を<br>すばやくダウンロードできます。</p>
+        <div class="eyebrow">Google Drive • File Downloader</div>
+        <h1>ファイルDLサイト</h1>
+        <p class="subtitle">Google Drive の共有リンクから<br>ファイルをダウンロードできます。</p>
         <div class="status-panel">
           <span class="status-dot" aria-hidden="true"></span>
-          <p id="status">ダウンロードする写真を確認しています。</p>
+          <p id="status">ダウンロードするファイルを確認しています。</p>
         </div>
       </main>
-      <p class="legal-note">当サイトは、Google Driveに保存された写真をURLでダウンロードできるサービスのみ提供しているため、当サイトに写真データは一切存在しません。</p>
+      <p class="legal-note">当サイトはGoogle Driveの共有ファイルをURLでダウンロードするサービスです。当サイトにファイルデータは保存されません。</p>
     </div>
     <script>
       const status = document.getElementById("status");
       const pathMatch = window.location.pathname.match(/index\.html\/(.+)$/i);
+      const embeddedDriveUrl = window.location.pathname.match(/(https?:\/\/(?:drive|docs)\.google\.com\/[^?#]+)/i);
       const query = window.location.search.slice(1);
       const params = new URLSearchParams(query);
       let requestedFile = params.get("url") || params.get("link") || params.get("file") || params.get("name");
@@ -32,6 +33,9 @@
       }
       if (!requestedFile && pathMatch) {
         requestedFile = pathMatch[1];
+      }
+      if (!requestedFile && embeddedDriveUrl) {
+        requestedFile = embeddedDriveUrl[1];
       }
       if (!requestedFile && window.location.hash) {
         requestedFile = window.location.hash.slice(1);
@@ -60,14 +64,14 @@
       if (driveFileId) {
         status.textContent = "Google Driveからダウンロードしています。";
         window.location.replace(`https://drive.google.com/uc?export=download&id=${encodeURIComponent(driveFileId)}`);
-      } else if (fileName && /\.jpe?g$/i.test(fileName)) {
+      } else if (fileName) {
         const link = document.createElement("a");
         link.href = `./${encodeURIComponent(fileName)}`;
         link.download = fileName;
         link.click();
         status.textContent = `${fileName} のダウンロードを開始しました。`;
       } else {
-        status.textContent = "URLにJPGファイル名またはGoogle Driveの共有リンクを指定してください。";
+        status.textContent = "Google Driveのファイル共有リンクをURLの末尾に指定してください。";
       }
     </script>
   </body>
